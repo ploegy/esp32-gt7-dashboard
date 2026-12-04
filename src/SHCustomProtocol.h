@@ -1167,7 +1167,7 @@ public:
         if (selected == TelemetrySource::GT7 && (gt7Dirty || before != selected)) applyTelemetryState(gt7State);
         if (selected == TelemetrySource::SimHub && (simhubDirty || before != selected)) applyTelemetryState(simhubState);
         gt7Dirty = simhubDirty = false;
-        const bool running = selected == TelemetrySource::GT7 ? telemetry.gt7.running : selected == TelemetrySource::SimHub ? telemetry.simhub.running : false;
+        const bool running = selected == TelemetrySource::GT7 ? telemetry.gt7.running : selected == TelemetrySource::F1 ? telemetry.f1.running : selected == TelemetrySource::SimHub ? telemetry.simhub.running : false;
         gameRunning = running ? "True" : "False";
         if (running && !previousGameRunning) { screenSleeping = false; screenOffByUser = false; fadeScreenOn(); forceUpdate = true; }
         if (running) gameStoppedTimerStarted = false;
