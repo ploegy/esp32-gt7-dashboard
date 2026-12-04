@@ -1,4 +1,5 @@
 ﻿#include "TelemetrySource.h"
+#include "F1UdpSource.h"
 #include "SimHubProtocol.h"
 #include "DashboardWiFiCredentials.h"
 #include <qrcode.h>
@@ -242,6 +243,9 @@ class SHCustomProtocol : private DashboardState
 private:
     TelemetrySelector telemetry;
     DashboardState gt7State, simhubState;
+    DashboardState f1State;
+    F1UdpSource f1Source;
+    bool f1Dirty = false;
     bool gt7Dirty = false, simhubDirty = false;
     bool firstRun = false, networkChanged = true, gt7TransportReady = false;
     bool wifiConfigured = false;
@@ -1146,6 +1150,8 @@ public:
             static uint32_t lastHeartbeat = 0;
             if (uint32_t(now - lastHeartbeat) >= 500) { lastHeartbeat = now; gt7Telem.sendHeartbeat(); }
             gt7Dirty = readGT7Wifi(gt7State) || gt7Dirty;
+			f1Dirty = f1Source.poll(f1State, telemetry.f1, [this](int32_t ms){ return formatLapTimeMs(ms); }, [this](float s){ return formatDeltaSeconds(s); }) || f1Dirty;
+            if (telemetry.update(millis()) == TelemetrySource::F1 && f1Dirty) { applyTelemetryState(f1State); f1Dirty = false; }
         }
         // Packet parsing timestamps the sample; compare against a time captured
         // afterwards so a newly arrived frame never looks uint32-wrap stale.
