@@ -1154,8 +1154,10 @@ public:
             static uint32_t lastHeartbeat = 0;
             if (uint32_t(now - lastHeartbeat) >= 500) { lastHeartbeat = now; gt7Telem.sendHeartbeat(); }
             gt7Dirty = readGT7Wifi(gt7State) || gt7Dirty;
-			f1Dirty = f1Source.poll(f1State, telemetry.f1, [this](int32_t ms){ return formatLapTimeMs(ms); }, [this](float s){ return formatDeltaSeconds(s); }) || f1Dirty;
+            f1Dirty = f1Source.poll(f1State, telemetry.f1, [this](int32_t ms){ return formatLapTimeMs(ms); }, [this](float s){ return formatDeltaSeconds(s); }) || f1Dirty;
             if (telemetry.update(millis()) == TelemetrySource::F1 && f1Dirty) { applyTelemetryState(f1State); f1Dirty = false; }
+            beamngDirty = beamngSource.poll(beamngState, telemetry.beamng) || beamngDirty;
+            if (telemetry.update(millis()) == TelemetrySource::BeamNG && beamngDirty) { applyTelemetryState(beamngState); beamngDirty = false; }
         }
         // Packet parsing timestamps the sample; compare against a time captured
         // afterwards so a newly arrived frame never looks uint32-wrap stale.
@@ -1171,8 +1173,7 @@ public:
         if (selected == TelemetrySource::GT7 && (gt7Dirty || before != selected)) applyTelemetryState(gt7State);
         if (selected == TelemetrySource::SimHub && (simhubDirty || before != selected)) applyTelemetryState(simhubState);
         gt7Dirty = simhubDirty = false;
-        const bool running = selected == TelemetrySource::GT7 ? telemetry.gt7.running : selected == TelemetrySource::F1 ? telemetry.f1.running : selected == TelemetrySource::SimHub ? telemetry.simhub.running : false;
-        gameRunning = running ? "True" : "False";
+        const bool running = selected == TelemetrySource::GT7 ? telemetry.gt7.running : selected == TelemetrySource::F1 ? telemetry.f1.running : selected == TelemetrySource::BeamNG ? telemetry.beamng.running : selected == TelemetrySource::SimHub ? telemetry.simhub.running : false;
         if (running && !previousGameRunning) { screenSleeping = false; screenOffByUser = false; fadeScreenOn(); forceUpdate = true; }
         if (running) gameStoppedTimerStarted = false;
         else if (!gameStoppedTimerStarted) { gameStoppedTimerStarted = true; gameStoppedTime = now; }
