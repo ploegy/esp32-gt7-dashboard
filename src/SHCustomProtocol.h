@@ -3,6 +3,7 @@
 #include "SimHubProtocol.h"
 #include "DashboardWiFiCredentials.h"
 #include <qrcode.h>
+#include "BeamNGUdpSource.h"
 
 #ifndef __SHCUSTOMPROTOCOL_H__
 #define __SHCUSTOMPROTOCOL_H__
@@ -246,6 +247,9 @@ private:
     DashboardState f1State;
     F1UdpSource f1Source;
     bool f1Dirty = false;
+    DashboardState beamngState;
+    BeamNGUdpSource beamngSource;
+    bool beamngDirty = false;
     bool gt7Dirty = false, simhubDirty = false;
     bool firstRun = false, networkChanged = true, gt7TransportReady = false;
     bool wifiConfigured = false;
